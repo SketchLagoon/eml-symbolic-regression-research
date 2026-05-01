@@ -10,7 +10,7 @@ Not blocking on any current work; captured here so we don't lose them.
 
 **File**: `SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v17_batched/tree_prototype_torch_v17_batched.py`
 **Surfaced**: 2026-04-29 during ablation design for the constant-collapse
-failure mode (see `FAILURE_MODE_ANALYSIS.md`).
+failure mode (see [`05_failure_modes.md`](05_failure_modes.md)).
 
 ### What's wrong
 
@@ -69,7 +69,7 @@ flag. So the term is dead code in current runs.
 ### Recommended fix (when ablation lands)
 
 When the new `lam_anti_bypass` term lands (see
-`FAILURE_MODE_ANALYSIS.md` Observation 4 hypothesis), either:
+[`05_failure_modes.md`](05_failure_modes.md) Observation 4 hypothesis), either:
 
 - **Remove `lam_sparse` entirely** if it's truly unused in any
   research artifact. Cleanest.

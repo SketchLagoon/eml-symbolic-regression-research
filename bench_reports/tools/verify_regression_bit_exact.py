@@ -6,9 +6,9 @@ identical to the existing d3 baseline.
 The conditional-wrap pattern in compute_losses_batched should ensure
 the autograd graph is structurally unchanged when the feature is off,
 which on the audited deterministic op chain should give bit-exact
-match (per CAMPAIGN_BASELINE.md Gate 5).
+match (per docs/01_baseline.md Gate 5).
 
-Usage: python _verify_regression_bit_exact.py
+Usage: python tools/verify_regression_bit_exact.py
 """
 import json
 import math

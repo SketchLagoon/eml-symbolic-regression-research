@@ -1,5 +1,5 @@
 """
-Cross-reference every numeric claim in FAILURE_MODE_ANALYSIS.md against
+Cross-reference every numeric claim in docs/05_failure_modes.md against
 the actual d3 stage1 expr metrics.
 """
 import json
@@ -76,7 +76,7 @@ def check(label, claim, actual, ok=None):
 
 
 print("=" * 70)
-print("CROSS-REFERENCE: FAILURE_MODE_ANALYSIS.md vs grid_d3_stage1_expr")
+print("CROSS-REFERENCE: docs/05_failure_modes.md vs grid_d3_stage1_expr")
 print("=" * 70)
 
 runs = m["runs"]
@@ -254,7 +254,7 @@ print("=" * 70)
 
 DOC_PATH = (
     "E:/code/2026/eml-machine-learning-reasearch/"
-    "bench_reports/FAILURE_MODE_ANALYSIS.md"
+    "bench_reports/docs/05_failure_modes.md"
 )
 with open(DOC_PATH, encoding="utf-8") as f:
     doc_text = f.read()

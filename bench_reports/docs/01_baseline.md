@@ -163,7 +163,7 @@ Specifically suspect: `torch.scatter_add`, `torch.index_add`, `torch.bincount`, 
 
 ## Apparatus
 
-- v17 module: [tree_prototype_torch_v17_batched.py](../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v17_batched/tree_prototype_torch_v17_batched.py)
+- v17 module: [tree_prototype_torch_v17_batched.py](../../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v17_batched/tree_prototype_torch_v17_batched.py)
 - `PerSeedAdam` optimizer: per-seed `exp_avg`, `exp_avg_sq`, `step`, `lr`. Surgical `reset_seed(slot)` API zeros all state for one slot.
 - Phase transitions, NaN restarts, and hard-trigger early hardening all call `restore_seed(...)` followed by `optimizer.reset_seed(slot)`.
 - Per-seed lr_mult applied via `set_lr_per_seed(args.lr * lr_mult_t)` each iter; gradients are NOT pre-scaled (Adam state stays clean).
@@ -205,11 +205,11 @@ Buggy run artifacts archived under `bench_reports/_archive_buggy_runs/`.
 
 The apparatus passed five independent gates before being declared campaign-ready:
 
-1. **n_seeds=1 search-phase parity (100 Adam steps)** — bit-exact match to v16 standalone. Tested: forward output, loss components, parameters across 100 steps. ([v17_validate.py](v17_validate.py))
+1. **n_seeds=1 search-phase parity (100 Adam steps)** — bit-exact match to v16 standalone. Tested: forward output, loss components, parameters across 100 steps. ([v17_validate.py](../infrastructure/v17_validate.py))
 
-2. **Full-trajectory parity gate (search + hardening, 8000 iters)** — v17 S=1 trajectory matches v16 standalone bit-exactly through search (iter ≤ 6000) and within ~1e-12 leaf_diff through early hardening (iter ≤ 6800). At iter 7000 the trajectories diverge to ~1.86e-3 leaf_diff and remain there through end of training, while both reach machine-precision recovery. The divergence is from PerSeedAdam vs torch.optim.Adam op-order differences (see Apparatus → "PerSeedAdam vs torch.optim.Adam at S=1" for full trajectory). **Caught two bugs that the 100-step gate missed:** (a) Adam state not reset at phase transition; (b) lr_mult applied via gradient scaling instead of via `optimizer.lr`. ([v17_parity_gate.py](v17_parity_gate.py))
+2. **Full-trajectory parity gate (search + hardening, 8000 iters)** — v17 S=1 trajectory matches v16 standalone bit-exactly through search (iter ≤ 6000) and within ~1e-12 leaf_diff through early hardening (iter ≤ 6800). At iter 7000 the trajectories diverge to ~1.86e-3 leaf_diff and remain there through end of training, while both reach machine-precision recovery. The divergence is from PerSeedAdam vs torch.optim.Adam op-order differences (see Apparatus → "PerSeedAdam vs torch.optim.Adam at S=1" for full trajectory). **Caught two bugs that the 100-step gate missed:** (a) Adam state not reset at phase transition; (b) lr_mult applied via gradient scaling instead of via `optimizer.lr`. ([v17_parity_gate.py](../infrastructure/v17_parity_gate.py))
 
-3. **Multi-seed seed 137 oracle** — `snap_rmse` and `hardening_iter` match v16 standalone exactly across batch positions 0/32/63 in 64-seed batches. Confirms no cross-seed contamination through shared optimizer state, gradient clipping, or batch composition. ([v17_validate_position.py](v17_validate_position.py))
+3. **Multi-seed seed 137 oracle** — `snap_rmse` and `hardening_iter` match v16 standalone exactly across batch positions 0/32/63 in 64-seed batches. Confirms no cross-seed contamination through shared optimizer state, gradient clipping, or batch composition. ([v17_validate_position.py](../infrastructure/v17_validate_position.py))
 
 4. **Per-strategy d4 calibration** — 200-seed bulk recovery rates within sample variance of published README rates across all 4 strategies (biased 12.0% / 12.5%, uniform 17.0% / 18.7%, xy_biased 21.0% / 25%, random_hot 39.0% / 37.5%). Confirms apparatus produces statistically equivalent results to the published reference at the depth where the most baseline data exists.
 
@@ -227,28 +227,28 @@ The 100-step parity gate (gate 1) was insufficient. **It tested only the search 
 
 ### Baseline runs (use these for ablation comparisons)
 
-- d2 baseline: [grid_d2_stage1_perseed/](grid_d2_stage1_perseed/)
-- d3 baseline: [grid_d3_stage1_perseed/](grid_d3_stage1_perseed/)
-- d4 baseline: [grid_d4_stage1_perseed/](grid_d4_stage1_perseed/)
-- d4 baseline reproducibility run-2 (bit-identical): [grid_d4_stage1_perseed_run2/](grid_d4_stage1_perseed_run2/)
-- d5 baseline: [grid_d5_stage1_perseed/](grid_d5_stage1_perseed/)
-- d6 baseline: [grid_d6_stage1_perseed/](grid_d6_stage1_perseed/)
+- d2 baseline: [grid_d2_stage1_perseed/](../grid_d2_stage1_perseed/)
+- d3 baseline: [grid_d3_stage1_perseed/](../grid_d3_stage1_perseed/)
+- d4 baseline: [grid_d4_stage1_perseed/](../grid_d4_stage1_perseed/)
+- d4 baseline reproducibility run-2 (bit-identical): [grid_d4_stage1_perseed_run2/](../grid_d4_stage1_perseed_run2/)
+- d5 baseline: [grid_d5_stage1_perseed/](../grid_d5_stage1_perseed/)
+- d6 baseline: [grid_d6_stage1_perseed/](../grid_d6_stage1_perseed/)
 
 ### Apparatus
 
-- v17 module: [tree_prototype_torch_v17_batched.py](../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v17_batched/tree_prototype_torch_v17_batched.py)
+- v17 module: [tree_prototype_torch_v17_batched.py](../../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v17_batched/tree_prototype_torch_v17_batched.py)
 
 ### Validation gates (re-runnable)
 
-- Gate 1 (100-step parity): [v17_validate.py](v17_validate.py)
-- Gate 2 (full-trajectory parity): [v17_parity_gate.py](v17_parity_gate.py), log [v17_parity_gate_fixed.log](v17_parity_gate_fixed.log)
-- Gate 3 (position-independence at S=64): [v17_validate_position.py](v17_validate_position.py)
+- Gate 1 (100-step parity): [v17_validate.py](../infrastructure/v17_validate.py)
+- Gate 2 (full-trajectory parity): [v17_parity_gate.py](../infrastructure/v17_parity_gate.py), log [v17_parity_gate_fixed.log](../v17_parity_gate_fixed.log)
+- Gate 3 (position-independence at S=64): [v17_validate_position.py](../infrastructure/v17_validate_position.py)
 - Gate 4 (per-strategy d4 calibration): see d4 baseline above
 - Gate 5 (bit-exact reproducibility): see d4 run-2 above
 
 ### Pre-fix archive
 
-Buggy run artifacts kept for reference (do not use as baselines): [_archive_buggy_runs/](_archive_buggy_runs/)
+Buggy run artifacts kept for reference (do not use as baselines): [_archive_buggy_runs/](../_archive_buggy_runs/)
 - `grid_d2_stage1/` — buggy d2 (94.9% vs post-fix 99.9%)
 - `grid_d3_stage1/` — buggy d3 (NaN-stalled to 0% before per-seed NaN fix)
 - `grid_d3_stage1_v2/` — buggy d3 with NaN fix only (6.5%, before lr_mult fix)

@@ -1,4 +1,4 @@
-"""Validate every numeric claim in CAMPAIGN_BASELINE.md against artifacts on file."""
+"""Validate every numeric claim in docs/01_baseline.md against artifacts on file."""
 import json
 import glob
 import os
@@ -263,7 +263,7 @@ else:
         check("pre-fix S=1 d3 seed 137 snap_rmse = 3.205", 3.205, rmse_round)
 
 # ===== File references =====
-section("Files referenced in CAMPAIGN_BASELINE.md")
+section("Files referenced in docs/01_baseline.md")
 file_refs = [
     "grid_d2_stage1_perseed",
     "grid_d3_stage1_perseed",
@@ -271,10 +271,10 @@ file_refs = [
     "grid_d4_stage1_perseed_run2",
     "grid_d5_stage1_perseed",
     "grid_d6_stage1_perseed",
-    "v17_validate.py",
-    "v17_parity_gate.py",
+    "infrastructure/v17_validate.py",
+    "infrastructure/v17_parity_gate.py",
     "v17_parity_gate_fixed.log",
-    "v17_validate_position.py",
+    "infrastructure/v17_validate_position.py",
     "_archive_buggy_runs",
 ]
 for f in file_refs:

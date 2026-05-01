@@ -5,7 +5,7 @@ per-seed expression export. Findings are cited from specific run
 artifacts under `bench_reports/`. Update as new runs land.
 
 This document captures the *shape* of failures — not the rate. Rate
-analysis lives in `CAMPAIGN_BASELINE.md`.
+analysis lives in [01_baseline.md](01_baseline.md).
 
 ## Why this matters
 
@@ -200,8 +200,8 @@ six). See Observation 4 for the mechanistic interpretation.
 
    This is mechanistically distinct from both constant-collapse (where
    the optimizer settles in a wholly degenerate basin) and the original
-   over-shoot hypothesis. See [ABLATION_LOG.md](ABLATION_LOG.md)
-   Ablation 3 for the trajectory data.
+   over-shoot hypothesis. See [Ablation 3](../experiments/ablation_03_trajectory_inspection/OUTCOME.md)
+   for the trajectory data.
 
 5. **Bimodality of snap_rmse is topology-driven, not numerical.** The
    bimodal snap_rmse distribution (clustered at ~1e-15 vs ~1e0) reflects
@@ -290,7 +290,7 @@ Tracked as a follow-up; not blocking on this run.
 ## Mechanism finding from Ablation 1
 
 (Added 2026-04-29 after `grid_d3_ablation_active_bypass_v1` completed.
-Full ablation details in [ABLATION_LOG.md](ABLATION_LOG.md).)
+Full ablation details in [Ablation 1 outcome](../experiments/ablation_01_active_bypass_lam5/OUTCOME.md).)
 
 **Active-path bypass count is a structurally-meaningful failure-mode
 discriminator at d3.** Penalizing it with `lam_active_bypass = 5.0`
@@ -333,7 +333,7 @@ across four checks: identical fit-success values to baseline canonical
 formula `exp(e − log(exp(y) − log(x)))`, all 139 new fit-success seeds
 are override-affected (none are pre-override-snapshot artifacts), and
 direct counts match the metrics file's `n_fit_success`. Full details
-in [ABLATION_LOG.md](ABLATION_LOG.md) Ablations 4 and 5.
+in [Ablation 4 outcome](../experiments/ablation_04_force_root_right_1000iter/OUTCOME.md) and [Ablation 5 outcome](../experiments/ablation_05_window_duration/OUTCOME.md).
 
 Ablation 5's narrow-window experiments distinguished three competing
 mechanistic interpretations:
@@ -449,5 +449,5 @@ the recoverable subset. A swept-start single-iter ablation
 (e.g. 1-iter overrides at strategically spaced iters) could map this
 distribution and inform whether multi-shock strategies might match or
 exceed the 1000-iter window at lower compute cost. The 3-point probe
-(7100, 7300, 7700) discussed in [ABLATION_LOG.md](ABLATION_LOG.md)
-Ablation 6 is the cheap first step toward that question.
+(7100, 7300, 7700) discussed in [Ablation 6 outcome](../experiments/ablation_06_temporal_readiness_probe/OUTCOME.md)
+is the cheap first step toward that question.

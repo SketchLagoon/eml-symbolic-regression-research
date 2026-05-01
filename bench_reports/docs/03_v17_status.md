@@ -10,9 +10,9 @@ v17 at `n_seeds=1` with `seed=137`, `strategy=biased`, `depth=4` is structurally
 
 Files:
 
-- v17 module: [tree_prototype_torch_v17_batched.py](../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v17_batched/tree_prototype_torch_v17_batched.py)
-- Validation script: [v17_validate.py](v17_validate.py)
-- Validation log: [v17_validate.log](v17_validate.log)
+- v17 module: [tree_prototype_torch_v17_batched.py](../../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v17_batched/tree_prototype_torch_v17_batched.py)
+- Validation script: [v17_validate.py](../infrastructure/v17_validate.py)
+- Validation log: [v17_validate.log](../v17_validate.log)
 
 ---
 
@@ -66,7 +66,7 @@ This gives us a clean bisection target for any future regression: if a batched r
 
 ## v17 file summary
 
-[tree_prototype_torch_v17_batched.py](../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v17_batched/tree_prototype_torch_v17_batched.py) imports v16 for shared helpers (`TARGET_FUNCTIONS`, `eml_exact`, `make_grid_data`, `parse_eml_expr`, etc.) and adds three new symbols.
+[tree_prototype_torch_v17_batched.py](../../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v17_batched/tree_prototype_torch_v17_batched.py) imports v16 for shared helpers (`TARGET_FUNCTIONS`, `eml_exact`, `make_grid_data`, `parse_eml_expr`, etc.) and adds three new symbols.
 
 ### `_init_one_slot(n_leaves, n_internal, strategy, init_scale)`
 

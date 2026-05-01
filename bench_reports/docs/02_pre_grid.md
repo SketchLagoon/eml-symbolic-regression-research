@@ -44,7 +44,7 @@ seed |   elapsed |      snap_rmse |  fit  | hardening_iter | nan_restarts | n_un
 
 **Cross-platform note:** Local Ryzen 9 3950X (Zen 2, 2019) at 52.3 s/seed is **~2.7× slower** than the README's Intel Ultra 285 (~19 s/seed). Material variance across CPU architectures — single-thread perf and AVX-512 differences. Suggests the v16 CPU baseline is highly hardware-sensitive and the README number isn't directly portable.
 
-Files: [v16_cpu_baseline.py](v16_cpu_baseline.py), [v16_cpu_baseline.log](v16_cpu_baseline.log)
+Files: [v16_cpu_baseline.py](../infrastructure/v16_cpu_baseline.py), [v16_cpu_baseline.log](../v16_cpu_baseline.log)
 
 ---
 
@@ -166,7 +166,7 @@ Step time stays in the 19-30 ms band from n=16 to n=1024 — fully launch-overhe
 
 **Conservative grid recommendation: `--batch-seeds 1024` for all depths.** Reduces variance in per-batch wall-clock across stages and gives a clean baseline. If later runs at depth 2-4 show headroom, can be raised to 2048+ for the shallow stages.
 
-Files: [v17_saturation_sweep.py](v17_saturation_sweep.py), [v17_saturation_sweep.log](v17_saturation_sweep.log)
+Files: [v17_saturation_sweep.py](../infrastructure/v17_saturation_sweep.py), [v17_saturation_sweep.log](../v17_saturation_sweep.log)
 
 ---
 
@@ -230,7 +230,7 @@ The 95% threshold doesn't help for hard targets like d4 (it never fires) but it'
 
 For biased d4 (and likely other "hard" target/init combinations): **batches always run to budget**. Plan batch wall ≈ `total_iters × per_iter_time`. From Step 4, per-iter at n=1024 depth 4 = 24 ms → 8000 × 24 ms = ~192 s plus train-loop overhead = ~220 s/batch. For easier targets, expect early-term to fire and shorten wall.
 
-Files: [v17_termination_64/](v17_termination_64/), [v17_termination_analysis.py](v17_termination_analysis.py), [v17_termination_analysis.log](v17_termination_analysis.log)
+Files: [v17_termination_64/](../v17_termination_64/), [v17_termination_analysis.py](../infrastructure/v17_termination_analysis.py), [v17_termination_analysis.log](../v17_termination_analysis.log)
 
 ---
 
@@ -282,9 +282,9 @@ For depths 5-6: keep at `--batch-seeds 1024` (saturation point).
 
 ### Files
 
-- v17 module: [tree_prototype_torch_v17_batched.py](../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v17_batched/tree_prototype_torch_v17_batched.py)
-- Step 1: [v16_cpu_baseline.py](v16_cpu_baseline.py), [v16_cpu_baseline.log](v16_cpu_baseline.log)
-- Step 3 smoke artifacts: [v17_cli_smoke/](v17_cli_smoke/), [v17_cli_d4_smoke/](v17_cli_d4_smoke/)
-- Step 4: [v17_saturation_sweep.py](v17_saturation_sweep.py), [v17_saturation_sweep.log](v17_saturation_sweep.log)
-- Step 5: [v17_termination_64/](v17_termination_64/), [v17_termination_analysis.py](v17_termination_analysis.py), [v17_termination_analysis.log](v17_termination_analysis.log)
-- Prior validation history: [V17_STATUS.md](V17_STATUS.md), [REPORT.md](REPORT.md)
+- v17 module: [tree_prototype_torch_v17_batched.py](../../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v17_batched/tree_prototype_torch_v17_batched.py)
+- Step 1: [v16_cpu_baseline.py](../infrastructure/v16_cpu_baseline.py), [v16_cpu_baseline.log](../v16_cpu_baseline.log)
+- Step 3 smoke artifacts: [v17_cli_smoke/](../v17_cli_smoke/), [v17_cli_d4_smoke/](../v17_cli_d4_smoke/)
+- Step 4: [v17_saturation_sweep.py](../infrastructure/v17_saturation_sweep.py), [v17_saturation_sweep.log](../v17_saturation_sweep.log)
+- Step 5: [v17_termination_64/](../v17_termination_64/), [v17_termination_analysis.py](../infrastructure/v17_termination_analysis.py), [v17_termination_analysis.log](../v17_termination_analysis.log)
+- Prior validation history: [03_v17_status.md](03_v17_status.md), [00_overview.md](00_overview.md)

@@ -1,7 +1,7 @@
 """
 Trajectory inspection of the 22 near-miss seeds — those whose final
 snapped expression contains the canonical fit-success expression
-embedded inside larger broken structure (per FAILURE_MODE_ANALYSIS.md
+embedded inside larger broken structure (per docs/05_failure_modes.md
 Observation 4).
 
 Hypothesis being tested (Observation 4 follow-up):

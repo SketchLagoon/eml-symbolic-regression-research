@@ -7,7 +7,7 @@
 ## TL;DR
 
 - complex128 GPU kernels work fine on Blackwell — kernel coverage is **not** the issue.
-- The trainer was CPU-only by default. **One-line patch** ([line 332](../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v16_final/tree_prototype_torch_v16_final.py#L332): add `device=x.device` to a stray `torch.ones`) makes it GPU-capable. CPU/CUDA forward agreement is ~4 float64 ulps.
+- The trainer was CPU-only by default. **One-line patch** ([line 332](../../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v16_final/tree_prototype_torch_v16_final.py#L332): add `device=x.device` to a stray `torch.ones`) makes it GPU-capable. CPU/CUDA forward agreement is ~4 float64 ulps.
 - At the trainer's actual workload (depth-4, batch 441), wall time is **16 ms/step on GPU** but **only 1 ms is real GPU compute** — the run is **48x Python/launch-overhead bound**.
 - Sequential-GPU baseline for the full grid (200 seeds × 5 target functions × 4 strategies = 4,000 runs at default 8,000 iters): **~5.93 days**.
 - **Batching the seed dimension is the right move** — projected ~9-13x speedup, collapsing 5.93 days → ~13 hours. Multiprocessing on CPU is the worse path.
@@ -24,7 +24,7 @@
 | Tree backward + autograd on CUDA | ✅ no NaN/Inf, grad_norm sane |
 | **CPU vs CUDA numerical agreement** | ✅ max diff = **8.88e-16** ≈ 4 float64 ulps |
 
-**Root cause:** zero device parameterization. All `torch.tensor` / `zeros` / `ones` / `randn` calls used only `dtype=`, never `device=`. On top of that, [line 332](../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v16_final/tree_prototype_torch_v16_final.py#L332) created a CPU `torch.ones` mid-forward that, on a CUDA model, would be stacked with CUDA inputs and trigger a device-mismatch error.
+**Root cause:** zero device parameterization. All `torch.tensor` / `zeros` / `ones` / `randn` calls used only `dtype=`, never `device=`. On top of that, [line 332](../../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v16_final/tree_prototype_torch_v16_final.py#L332) created a CPU `torch.ones` mid-forward that, on a CUDA model, would be stacked with CUDA inputs and trigger a device-mismatch error.
 
 **Patch applied:**
 
@@ -137,13 +137,13 @@ Pushing per-seed wall from 16 ms → ~1.5 ms collapses the full-grid baseline:
 
 ## Files
 
-- [diag_cuda.py](diag_cuda.py) + [diag_cuda_after_patch.log](diag_cuda_after_patch.log) — the GPU readiness diagnosis
-- [bench_complex128.py](bench_complex128.py) + [bench_complex128.log](bench_complex128.log) — Task 1 microbench + Task 3 per-step bench
-- [profile_depth4.py](profile_depth4.py) + [profile_depth4.log](profile_depth4.log) — Task 2 torch.profiler dump
+- [diag_cuda.py](../infrastructure/diag_cuda.py) + [diag_cuda_after_patch.log](../diag_cuda_after_patch.log) — the GPU readiness diagnosis
+- [bench_complex128.py](../infrastructure/bench_complex128.py) + [bench_complex128.log](../bench_complex128.log) — Task 1 microbench + Task 3 per-step bench
+- [profile_depth4.py](../infrastructure/profile_depth4.py) + [profile_depth4.log](../profile_depth4.log) — Task 2 torch.profiler dump
 
 ## Patches applied
 
-- [tree_prototype_torch_v16_final.py:332](../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v16_final/tree_prototype_torch_v16_final.py#L332): `torch.ones(batch_size, dtype=DTYPE)` → `torch.ones(batch_size, dtype=DTYPE, device=x.device)`
+- [tree_prototype_torch_v16_final.py:332](../../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v16_final/tree_prototype_torch_v16_final.py#L332): `torch.ones(batch_size, dtype=DTYPE)` → `torch.ones(batch_size, dtype=DTYPE, device=x.device)`
 
 ## Open follow-ups
 
@@ -158,7 +158,7 @@ Pushing per-seed wall from 16 ms → ~1.5 ms collapses the full-grid baseline:
 
 | Patch | File:line |
 |---|---|
-| `--device` argparse arg + auto-resolution | [tree_prototype_torch_v16_final.py:1066-1085](../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v16_final/tree_prototype_torch_v16_final.py) |
+| `--device` argparse arg + auto-resolution | [tree_prototype_torch_v16_final.py:1066-1085](../../SymbolicRegressionPackage/EML_toolkit/EmL_training/PyTorch_v16_final/tree_prototype_torch_v16_final.py) |
 | Move `x_train/y_train/t_train` and `x_gen/y_gen/t_gen` to device | `main()` after data construction |
 | `tree.to(args.device)` after manual init | `train_one_seed()` |
 | `best_tree = EMLTree(...).to(args.device)` | `main()` reconstruction |
