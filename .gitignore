@@ -1,0 +1,59 @@
+# Run output directories (large, reproducible from RUNS.md)
+bench_reports/grid_*/
+bench_reports/_archive_buggy_runs/
+bench_reports/d4_seed1_cuda/
+bench_reports/smoke_d2_cuda/
+bench_reports/v16_d3_seed137_cpu/
+bench_reports/v16_d3_seed137_gpu/
+bench_reports/v17_cli_smoke/
+bench_reports/v17_cli_d4_smoke/
+bench_reports/v17_d3_S64_perseed/
+
+# Additional v17 single-seed validation runs (same shape as grid_*/)
+bench_reports/v17_d3_seed137_S1/
+bench_reports/v17_d3_seed137_S1_lrfix/
+bench_reports/v17_d3_seed137_S1_perseed/
+bench_reports/v17_d4_S64_perseed/
+
+# Claude Code per-machine settings (not project state)
+.claude/settings.local.json
+
+# Stream logs
+bench_reports/*.log
+
+# Pre-split stash (transient, removed after refactor)
+bench_reports/.ABLATION_LOG.md.pre-split-stash
+
+# Sibling repo (separate fork at github.com/SketchLagoon/SymbolicRegressionPackage)
+SymbolicRegressionPackage/
+
+# Dashboard build artifacts
+dashboard/node_modules/
+dashboard/.next/
+dashboard/.turbo/
+dashboard/dist/
+dashboard/build/
+
+# Model files and binary artifacts
+*.pt
+*.pth
+*.ckpt
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*~

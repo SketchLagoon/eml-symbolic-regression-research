@@ -1,0 +1,192 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-compare-a: var(--compare-a);
+  --color-compare-b: var(--compare-b);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  /* Strategy-color palette — hue-differentiated for categorical scatter
+   * colorings (light mode tuning, slightly darker for contrast on white). */
+  --chart-1: oklch(0.55 0.18 220);   /* sky blue */
+  --chart-2: oklch(0.55 0.20 35);    /* warm orange */
+  --chart-3: oklch(0.55 0.18 145);   /* green */
+  --chart-4: oklch(0.55 0.20 320);   /* magenta */
+  --chart-5: oklch(0.65 0.16 80);    /* yellow-amber */
+  /* Dedicated A/B colors for compare views — high contrast, colorblind-
+   * friendly cyan/orange pair. Distinct from chart-1/-2 so single-run
+   * categorical charts (which use chart-1..5) look different from compare
+   * paired charts (which use compare-a/-b). */
+  --compare-a: oklch(0.55 0.16 215);
+  --compare-b: oklch(0.55 0.20 45);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  /* Dark-mode strategy palette — brighter to pop against the dark background. */
+  --chart-1: oklch(0.72 0.16 220);   /* sky blue */
+  --chart-2: oklch(0.74 0.18 35);    /* warm orange */
+  --chart-3: oklch(0.74 0.18 145);   /* green */
+  --chart-4: oklch(0.70 0.20 320);   /* magenta */
+  --chart-5: oklch(0.78 0.16 80);    /* yellow-amber */
+  /* Dark-mode compare A/B — more vivid than chart-1/-2 so the A/B pairing
+   * is unmistakable on overlay charts. */
+  --compare-a: oklch(0.78 0.15 215);
+  --compare-b: oklch(0.74 0.20 45);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Inter renders cleaner with these features enabled — `cv11` is the
+     * single-storey "a", and tabular `tnum` keeps numeric columns aligned. */
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+  html {
+    @apply font-sans;
+  }
+  /* Heading scale tuned for the dashboard. Page titles get text-3xl, card
+   * titles stay at text-base from shadcn. */
+  h1 {
+    @apply text-3xl font-semibold tracking-tight;
+  }
+  h2 {
+    @apply text-xl font-semibold tracking-tight;
+  }
+  h3 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+  /* Tabular figures everywhere we mark numeric — keeps column alignment
+   * tight without per-component font-feature-settings overrides. */
+  .tabular-nums {
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+  /* Mono needs slightly larger to feel proportional to the new sans size. */
+  .font-mono {
+    font-feature-settings: "tnum" 1, "ss02" 1;
+  }
+}
+
+@layer components {
+  /* Subtle hover lift on interactive cards (run rows, summary cards in
+   * compare view). Keeps the design quiet but signals interactivity. */
+  .card-hoverable {
+    @apply transition-colors duration-150 hover:border-primary/40;
+  }
+  /* Recharts scatter dot scale on hover via SVG transitions. */
+  .recharts-scatter-symbol {
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .recharts-scatter-symbol:hover {
+    transform: scale(1.6);
+  }
+  /* Snappier bar-fill response on hover. */
+  .recharts-bar-rectangle {
+    transition: filter 120ms ease-out;
+  }
+  .recharts-bar-rectangle:hover {
+    filter: brightness(1.2);
+  }
+}
