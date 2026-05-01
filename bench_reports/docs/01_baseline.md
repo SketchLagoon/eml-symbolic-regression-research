@@ -172,7 +172,7 @@ Specifically suspect: `torch.scatter_add`, `torch.index_add`, `torch.bincount`, 
 
 PerSeedAdam uses `param.addcmul_(update, step_size_b, value=-1)` with broadcast-tensor step_size, while torch.optim.Adam uses `param.addcdiv_(exp_avg, denom, value=-step_size)` with scalar step_size. At S=1 the math is identical but the op order differs, producing ulp-scale divergence that compounds during late hardening.
 
-Empirical trajectory at S=1 vs v16 standalone on seed 137 d3 biased through full 8000 iterations (from [v17_parity_gate_fixed.log](v17_parity_gate_fixed.log)):
+Empirical trajectory at S=1 vs v16 standalone on seed 137 d3 biased through full 8000 iterations (from [v17_parity_gate_fixed.log](../v17_parity_gate_fixed.log)):
 
 | phase | iters | leaf_diff |
 |---|---|---|

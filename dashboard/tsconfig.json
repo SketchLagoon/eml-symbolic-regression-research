@@ -20,7 +20,8 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@docs/*": ["../bench_reports/docs/*"]
+      "@docs/*": ["../bench_reports/docs/*"],
+      "@experiments/*": ["../bench_reports/experiments/*"]
     }
   },
   "include": [

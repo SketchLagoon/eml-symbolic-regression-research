@@ -1,17 +1,24 @@
 /**
- * Catch-all docs route.
+ * Catch-all docs route. Three URL shapes:
  *
- * - /docs              → renders bench_reports/docs/INDEX.md
- * - /docs/00_overview  → renders bench_reports/docs/00_overview.md
- *   (etc., one per slug discovered by lib/docs.ts)
+ *   /docs                                          → bench_reports/docs/INDEX.md
+ *   /docs/<slug>                                   → bench_reports/docs/<slug>.md
+ *   /docs/experiments/<exp>/<file>                 → bench_reports/experiments/<exp>/<file>.md
  *
- * The dynamic import path uses the `@docs/*` tsconfig alias which Next.js
- * (both Turbopack dev and webpack build) resolves to bench_reports/docs/.
- * This keeps bench_reports/docs/ as the single source of truth — no copies
- * or symlinks inside the dashboard tree.
+ * Slugs and experiment files come from lib/docs.ts which scans the
+ * bench_reports/ tree at build time. Anything not enumerated returns 404.
+ *
+ * The dynamic import paths use the `@docs/*` and `@experiments/*` tsconfig
+ * aliases. With turbopack.root expanded one level up (next.config.ts), the
+ * bundler picks up files outside the dashboard project root.
  */
 import { notFound } from "next/navigation";
-import { DOC_SLUGS, listSlugsForStaticParams } from "@/lib/docs";
+import {
+  DOC_SLUGS,
+  EXPERIMENT_FILE_PATHS,
+  listStaticParams,
+} from "@/lib/docs";
+import { makeDocsAnchor } from "@/mdx-components";
 
 interface Params {
   slug?: string[];
@@ -22,34 +29,48 @@ interface PageProps {
 }
 
 export function generateStaticParams() {
-  // INDEX is rendered at the bare /docs path, so it gets an empty `slug`
-  // array; the rest each get a single-segment slug.
-  const all = listSlugsForStaticParams();
-  return all.map((slug) =>
-    slug === "INDEX" ? { slug: [] } : { slug: [slug] },
-  );
+  return listStaticParams();
 }
 
-// Anything not in generateStaticParams 404s rather than falling through to
-// runtime resolution.
 export const dynamicParams = false;
 
 export default async function DocPage({ params }: PageProps) {
   const { slug } = await params;
-  const segment = slug?.[0] ?? "INDEX";
+  const segments = slug ?? [];
 
-  if (!DOC_SLUGS.has(segment)) {
-    notFound();
+  // ── Top-level doc: /docs or /docs/<slug>
+  if (segments.length <= 1) {
+    const docSlug = segments[0] ?? "INDEX";
+    if (!DOC_SLUGS.has(docSlug)) notFound();
+
+    const { default: Doc } = await import(`@docs/${docSlug}.md`);
+    const components = { a: makeDocsAnchor("docs") };
+
+    return (
+      <article className="docs-prose max-w-none">
+        <Doc components={components} />
+      </article>
+    );
   }
 
-  // Static-prefix dynamic import so the bundler can analyze it. The
-  // `@docs/${segment}.md` shape gives webpack/Turbopack a single chunk per
-  // doc.
-  const { default: Doc } = await import(`@docs/${segment}.md`);
+  // ── Experiment file: /docs/experiments/<exp>/<file>
+  if (segments[0] === "experiments" && segments.length === 3) {
+    const expName = segments[1];
+    const fileName = segments[2];
+    const fullPath = `experiments/${expName}/${fileName}.md`;
+    if (!EXPERIMENT_FILE_PATHS.has(fullPath)) notFound();
 
-  return (
-    <article className="docs-prose max-w-none">
-      <Doc />
-    </article>
-  );
+    const { default: Doc } = await import(
+      `@experiments/${expName}/${fileName}.md`
+    );
+    const components = { a: makeDocsAnchor(`experiments/${expName}`) };
+
+    return (
+      <article className="docs-prose max-w-none">
+        <Doc components={components} />
+      </article>
+    );
+  }
+
+  notFound();
 }
