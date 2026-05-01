@@ -62,6 +62,9 @@ export default function RootLayout({
                 <Link href="/active" className="hover:text-foreground transition-colors">
                   Live
                 </Link>
+                <Link href="/docs" className="hover:text-foreground transition-colors">
+                  Docs
+                </Link>
               </nav>
             </div>
           </header>

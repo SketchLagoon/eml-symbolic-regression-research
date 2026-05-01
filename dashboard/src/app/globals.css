@@ -189,4 +189,71 @@
   .recharts-bar-rectangle:hover {
     filter: brightness(1.2);
   }
+
+  /* Minimal prose styles for the /docs route. Inherits the dashboard's
+   * color tokens (no @tailwindcss/typography dep). Targets elements
+   * directly so MDX-rendered markdown picks them up without per-element
+   * class overrides. */
+  .docs-prose {
+    @apply text-foreground leading-relaxed;
+  }
+  .docs-prose h1 {
+    @apply text-2xl font-semibold tracking-tight mt-2 mb-4 text-foreground;
+  }
+  .docs-prose h2 {
+    @apply text-xl font-semibold tracking-tight mt-8 mb-3 text-foreground border-b border-border pb-1;
+  }
+  .docs-prose h3 {
+    @apply text-base font-semibold mt-6 mb-2 text-foreground;
+  }
+  .docs-prose h4 {
+    @apply text-sm font-semibold uppercase tracking-wider mt-5 mb-2 text-muted-foreground;
+  }
+  .docs-prose p {
+    @apply my-3;
+  }
+  .docs-prose ul,
+  .docs-prose ol {
+    @apply my-3 pl-6;
+  }
+  .docs-prose ul {
+    @apply list-disc;
+  }
+  .docs-prose ol {
+    @apply list-decimal;
+  }
+  .docs-prose li {
+    @apply my-1;
+  }
+  .docs-prose a {
+    @apply text-primary underline-offset-2 hover:underline;
+  }
+  .docs-prose code {
+    @apply font-mono text-[0.9em] bg-muted text-foreground rounded px-1 py-0.5;
+  }
+  .docs-prose pre {
+    @apply font-mono text-sm bg-muted/70 border border-border rounded-md p-3 overflow-x-auto my-4;
+  }
+  .docs-prose pre code {
+    @apply bg-transparent p-0;
+  }
+  .docs-prose blockquote {
+    @apply border-l-2 border-border pl-4 italic text-muted-foreground my-4;
+  }
+  .docs-prose hr {
+    @apply border-border my-8;
+  }
+  .docs-prose table {
+    @apply w-full text-sm my-4 border-collapse;
+  }
+  .docs-prose th,
+  .docs-prose td {
+    @apply border border-border px-3 py-1.5 text-left align-top;
+  }
+  .docs-prose th {
+    @apply bg-muted/50 font-semibold;
+  }
+  .docs-prose strong {
+    @apply font-semibold text-foreground;
+  }
 }
