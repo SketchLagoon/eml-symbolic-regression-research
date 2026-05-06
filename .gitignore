@@ -15,6 +15,12 @@ bench_reports/v17_d3_seed137_S1_lrfix/
 bench_reports/v17_d3_seed137_S1_perseed/
 bench_reports/v17_d4_S64_perseed/
 
+# Smoke-test and VRAM-probe output directories (regeneratable test
+# artifacts produced during pre-launch verification of Ablation 7)
+bench_reports/d4_smoke_at7100/
+bench_reports/d4_smoke_at7100_hist/
+bench_reports/d6_vram_check/
+
 # Claude Code per-machine settings (not project state)
 .claude/settings.local.json
 
