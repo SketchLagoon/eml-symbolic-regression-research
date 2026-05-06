@@ -147,6 +147,52 @@ and have not been contradicted by later results.
     "shock at the right moment per seed," not "prolonged adaptation."
     *Source: [Ablation 5](../experiments/ablation_05_window_duration/OUTCOME.md).*
 
+### About cross-depth generalization
+
+14. **The d3 iter-7100 single-shock intervention is specifically harmful at d4.**
+    Forcing root.right to bypass for one iter at iter 7100 of d4 training
+    produces 155/800 fit-success vs the d4 baseline's 178/800 — a drop
+    of 23 seeds (≈5 SD aggregate). All four init strategies drop by
+    5-7 seeds; the negative result is consistent across the population,
+    not a single-strategy artifact.
+    *Source: [Ablation 7 Run 1](../experiments/ablation_07_cross_depth_iter7100/OUTCOME.md).*
+
+15. **d4 fit-success seeds share a single canonical form, and it occupies
+    opposite root-gate states from d3 canonical.** All 178 d4 fit-success
+    seeds reach `e − log(exp(e − log(exp(x) − log(y))))`, with root.left
+    at bypass (median gate prob 0.96) and root.right at use (median 0.39,
+    100% use-leaning). At d3, canonical has root.right at bypass — so
+    the d3-tuned intervention (force root.right to bypass) at d4
+    *destroys* d4-canonical-bound seeds rather than rescuing failure-mode
+    seeds. This is the direct mechanism behind Claim 14's negative result.
+    *Source: [Diagnostic 3 Step 1](../experiments/diagnostic_03_d4_canonical_form/DIAGNOSTIC.md).*
+
+16. **The dominant stuck gate at d4 failure modes is *not* at root.**
+    78.1% of d4 no-fit seeds already share canonical's root-gate pattern
+    (root.left bypass, root.right use). The dominant stuck gate is
+    `gates[13].right` — the level-1 right child's right input — at 93.4%
+    mismatch vs canonical (canonical has it at bypass; 581 of 622 no-fit
+    seeds have it at use). This identifies the d4 *analog* of d3's
+    "root.right stuck in use" failure mode, transposed one level deeper
+    in the tree. **The mechanism class transfers; the specific gate
+    position depends on depth and target function.**
+    *Source: [Diagnostic 3 Steps 2-3](../experiments/diagnostic_03_d4_canonical_form/DIAGNOSTIC.md).*
+
+17. **All d5 fit-success seeds in the baseline (3/800, all from
+    `random_hot`) reach a single canonical form sharing d4's root-gate
+    pattern, not d3's.** All three reach
+    `e − log(exp(e − log(e − log(exp(x) − log(y)))))` with root.left
+    bypass and root.right use. This **refutes a naive odd/even-depth-
+    parity generalization** of the cross-depth gate pattern. The claim
+    is empirically established for these three seeds; whether the same
+    pattern holds for a larger d5 fit-success population is unknown
+    until either (a) interventions surface more d5 fit-success seeds
+    or (b) per-depth canonical forms can be derived from
+    `eml_depth_n` structure independently of empirical observation.
+    No claim is made about d6 since baseline produced 0 fit-success
+    seeds.
+    *Source: cross-check during Diagnostic 3 (`grid_d5_stage1_perseed/`).*
+
 ### Apparatus and reproducibility
 
 12. **The v17_batched trainer is bit-exact reproducible.** Two
@@ -187,8 +233,15 @@ ratio comes from the temporal-readiness mapping that established
 86% of the gain happens at this single iter.
 
 **Caveats** worth surfacing to anyone considering this recipe:
-- Validated at d3 only. Cross-depth behavior is open (see
-  "What's still speculation").
+- **The recipe is depth-specific. It does NOT transfer as-is to d4.**
+  Ablation 7 Run 1 confirmed that applying this exact CLI flag at d4
+  *reduces* fit-success by 23 seeds (Claim 14). The mechanism class
+  (force the dominant stuck gate at the right iter) may transfer to
+  d4 with a different gate target — Diagnostic 3 identified
+  `gates[13].right` as the d4 candidate — but that's a separate
+  experiment, not yet run. The d3 CLI flag should not be applied at
+  other depths without first conducting the per-depth diagnostic to
+  identify the analogous gate position.
 - Validated against the campaign's specific target function
   (`eml_depth3`). Behavior on other targets is untested.
 - The iter-7100 timing is calibrated to the campaign's specific
@@ -210,13 +263,37 @@ follow-on directions.
 
 ### Generalization beyond d3
 
-- **Does the iter-7100 single-shock generalize to d4/d5/d6?** d4-d6
-  baselines have lower fit rates than d3 (per [01_baseline.md](01_baseline.md)).
-  The mechanism — "root.right is the dominant stuck gate" — is a
-  property of d3's expression structure, not a depth-invariant claim.
-  At d4/d5/d6 the dominant gate may be elsewhere, or there may be
-  multiple dominant gates that interact. Cross-depth probing is the
-  highest-value next direction.
+The original speculation here was: "Does the iter-7100 single-shock
+generalize to d4/d5/d6?" Ablation 7 + Diagnostic 3 **partially resolved
+this** (see Claims 14–17 in "What's established"): at d4, the d3 CLI
+flag is specifically harmful, because d4 canonical occupies opposite
+root-gate states; the d4 dominant stuck gate is `gates[13].right`, one
+level below root, not root itself; and d5 (with 3 fit-success seeds)
+shares d4's root-gate pattern, refuting any naive odd/even parity. The
+mechanism class transfers; the specific gate index varies by depth.
+A re-designed d4 ablation targeting `gates[13].right` is the natural
+next experiment (see [Ablation 7 DEFERRED.md](../experiments/ablation_07_cross_depth_iter7100/DEFERRED.md)
+for the resume conditions).
+
+The diagnostic's findings raised two **new** specific open questions
+that the campaign has not yet addressed:
+
+- **Does a `gates[13].right`-at-d4 intervention recover the 581 stuck-gate
+  seeds?** The diagnostic identified the candidate target but did not
+  characterize how many of the 581 wrong-gate seeds are otherwise
+  canonical-compatible (single-bit-wrong vs multi-bit-wrong). The empirical
+  ceiling on a d4 single-shock at the right gate depends on this
+  fraction. Untested.
+
+- **What's the analogous gate at d5/d6?** d5's canonical occupies the
+  same root-gate state as d4 (Claim 17). The d4-equivalent of `gates[13]`
+  in d5/d6 trees lives at a different flat index because the trees are
+  larger (n_internal = 31 at d5, 63 at d6). Identifying the analogous
+  gate position requires a per-depth diagnostic of the same shape as
+  Diagnostic 3. d6 has 0 fit-success in the baseline, so no canonical
+  is available there from existing data — characterization at d6 needs
+  either an intervention that produces non-zero fit-success first, or
+  inference from the target function structure.
 
 - **Does the temporal-readiness front-loading (iter ~7100) generalize,
   and along which axis?** Iter 7100 sits 1100 iters into the 2000-iter
@@ -234,8 +311,8 @@ follow-on directions.
   *different* schedule (e.g., re-run d4 at search 4000 + hardening 4000
   and check whether the optimal probe iter shifts to 6200 [hardening-
   fraction] or stays at 7100 [absolute iter]).
-  The campaign has not done this experiment; it's the natural
-  follow-up to cross-depth validation.
+  The campaign has not done this experiment; it remains the natural
+  follow-up once the d4 gate-position question is resolved.
 
 ### Unexplained recoverable seeds
 
@@ -291,6 +368,7 @@ Documented to prevent re-litigation:
 | Complexity penalty as a near-miss intervention | Unlikely to help (the over-shoot mechanism it would address isn't operating). Not formally tested but follow-up motivation removed. | [Ablation 3 Implications](../experiments/ablation_03_trajectory_inspection/OUTCOME.md) |
 | Multi-shock at multiple late iters | Not needed — four-probe union equals iter 7100 alone | [Ablation 6](../experiments/ablation_06_temporal_readiness_probe/OUTCOME.md) |
 | Uniform-mean-bypass formulation as cc-to-0 discriminator | Mathematically bounded contrast (~0.143 max); observed contrast 0.006 | [pre_launch_calibration/CALIBRATION.md](../experiments/pre_launch_calibration/CALIBRATION.md) |
+| iter-7100 single-shock at d4 forcing root.right to bypass (the d3-tuned intervention applied at d4) | NEGATIVE per pre-committed criteria — Δ = −23 fit-success seeds vs d4 baseline. d4 canonical occupies opposite root-gate states from d3, so the d3 gate target is wrong at d4. Ablation 7 Runs 2-4 deferred. | [Ablation 7](../experiments/ablation_07_cross_depth_iter7100/OUTCOME.md) + [Diagnostic 3](../experiments/diagnostic_03_d4_canonical_form/DIAGNOSTIC.md) |
 
 ## Methodology lessons
 
@@ -350,6 +428,31 @@ worth carrying into the next campaign phase.
    gitignored and removed once equivalence is confirmed. This
    pattern generalizes to any reformatting that changes structure
    without intent to change content.
+
+7. **Smallest-informative-test first when extending to a new regime.**
+   When testing whether a finding generalizes to a new depth, target
+   function, or hyperparameter regime, run the smallest informative
+   test first and pause to inspect results before committing the
+   remaining compute. Ablation 7 batched four cross-depth runs but
+   launched sequentially with a pause after Run 1; Run 1 returned
+   negative, and the pause prevented committing compute to Runs 2–4
+   whose information value the negative had already undermined. The
+   cost of the pause was minimal; the cost of mechanically completing
+   the planned batch would have been ~30 minutes of redirected compute
+   plus interpretive load on three null-or-negative results that
+   Diagnostic 3 instead resolved cleanly. Generalizes: when the new
+   regime might require different methodology, the cheapest way to
+   discover this is one test, paused, inspected — not the full batch.
+
+   **Sub-lesson — verify extrapolations before they land in writing.**
+   The first DIAGNOSTIC.md draft proposed an odd/even-depth-parity
+   hypothesis based on extrapolating from d3 and d4. A 2-minute
+   cross-check against d5 (3 fit-success seeds, available via .pt
+   loading) refuted the parity hypothesis before the claim landed in
+   the diagnostic doc or in this document. Cheap verification of
+   extrapolations between drafting and committing is a small
+   discipline that prevents wrong claims from acquiring
+   load-bearing status.
 
 ---
 
