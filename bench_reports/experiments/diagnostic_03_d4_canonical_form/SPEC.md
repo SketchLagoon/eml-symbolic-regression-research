@@ -146,3 +146,46 @@ None required. The diagnostic uses existing on-disk metrics; no new training run
 - `analyze.py` — reads `grid_d4_stage1_perseed/` (and optionally `grid_d4_ablation_force_root_right_1iter_at7100/` for Step 4), produces tables for each step
 - `DIAGNOSTIC.md` — written after analysis completes, mirrors the existing diagnostic-doc convention
 - `RUNS.md` — pointer to the input data dir (no new run produced)
+
+---
+
+## Methodology refinement (added 2026-05-06, post-launch)
+
+This section is **appended** after pre-launch and does not edit the
+pre-committed sections above.
+
+**Discovered constraint**: the d4 baseline (`grid_d4_stage1_perseed/`)
+metrics JSON was saved 2026-04-28 with an earlier trainer revision that
+did not yet emit per-seed `expression` fields. All 800 d4 baseline runs
+lack the `expression` key; the SPEC's premise of "use existing baseline
+data, no new training runs needed" was correct *in spirit* but assumed
+the JSON-side artifact. The artifact does not exist in that file.
+
+**Refinement**: gate-state extraction uses the per-seed `.pt`
+state-dict files in the same run directory rather than the JSON
+`expression` field. Each `.pt` contains the `leaf_logits` and
+`blend_logits` tensors for that seed's continuous tree at end-of-training
+(the same artifact the trainer's `extract_expression_batched` reads to
+produce the JSON `expression` field on newer runs).
+
+The reconstructed `expression` dict applies the trainer's snap rule
+(verified against `extract_expression_batched`, lines 596–650 of the
+trainer):
+
+- `leaf_p = softmax(leaf_logits, dim=1)`; leaf is "confident" if max
+  prob ≥ 0.99, else uncertain (record raw probs)
+- `gate_p = sigmoid(blend_logits)`; gate side is "confident" if its
+  sigmoid output ≤ 0.01 or ≥ 0.99
+- For confident gates: discrete state = `int(side > 0.5)`
+- For uncertain gates: raw probability recorded; downstream snap applies
+  0.5 threshold
+
+This is functionally equivalent to the original methodology:
+the `.pt` files are the actual artifacts that produced the recorded
+fit-success metrics. No retraining is required; no result is
+reconstructed from a less-faithful source.
+
+**Schema check**: a sanity step at d3 baseline (where both JSON
+`expression` and `.pt` are available) confirms the `.pt` reconstruction
+matches the JSON `expression` field. If the d3 cross-check fails, the
+diagnostic aborts.
