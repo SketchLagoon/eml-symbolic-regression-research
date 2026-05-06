@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Toaster } from "@/components/ui/sonner";
 import { InfoTooltipProvider } from "@/components/ui/info-tooltip";
 
@@ -66,6 +67,9 @@ export default function RootLayout({
                   Docs
                 </Link>
               </nav>
+              <div className="ml-auto">
+                <ThemeToggle />
+              </div>
             </div>
           </header>
           <main className="flex-1 mx-auto max-w-7xl w-full px-6 py-8">

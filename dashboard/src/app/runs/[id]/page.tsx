@@ -20,6 +20,7 @@ import {
   ChartScatter,
   ClipboardList,
   FlaskConical,
+  Mountain,
   Table2,
 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -101,6 +102,12 @@ export default function RunPage({
     <div className="space-y-6">
       <div className="flex justify-end items-center gap-2" data-export-ignore>
         <ExportButton targetRef={reportRef} filenameStem={`run_${data.id.replace(/\//g, "_")}`} />
+        <Link href={`/runs/${encodeURIComponent(decodedId)}/surfaces`}>
+          <Button variant="secondary">
+            <Mountain className="h-4 w-4" aria-hidden="true" />
+            Surface gallery
+          </Button>
+        </Link>
         <Button variant="secondary" onClick={() => setPickerOpen(true)}>
           Compare to…
         </Button>
@@ -196,9 +203,17 @@ export default function RunPage({
         </CardContent>
       </Card>
 
-      <CanonicalTopologyCard runs={data.runs} onInspect={setDrilldownSeed} />
+      <CanonicalTopologyCard
+        runs={data.runs}
+        targetFn={data.target_fn}
+        onInspect={setDrilldownSeed}
+      />
 
-      <FailureModeCard runs={data.runs} onInspect={setDrilldownSeed} />
+      <FailureModeCard
+        runs={data.runs}
+        targetFn={data.target_fn}
+        onInspect={setDrilldownSeed}
+      />
 
       <Card>
         <CardHeader>
@@ -498,6 +513,7 @@ export default function RunPage({
         focused={drilldownSeed}
         allRuns={data.runs}
         fitSuccessThr={1e-6}
+        targetFn={data.target_fn}
         onClose={() => setDrilldownSeed(null)}
       />
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Sparkles } from "lucide-react";
+import { Mountain, Sparkles } from "lucide-react";
 import {
   Card,
   CardAction,
@@ -13,13 +13,20 @@ import {
 import { Button } from "@/components/ui/button";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { SeedExpressionTree } from "@/components/SeedExpressionTree";
+import { FormulaHeatmaps } from "@/components/FormulaHeatmaps";
+import { FormulaFitPlot } from "@/components/FormulaFitPlot";
 import { groupByTopology } from "@/lib/expression-formula";
 import { snapToCanonicalForm } from "@/lib/expression-tree";
+import { isKnownTarget } from "@/lib/target-functions";
 import type { Expr } from "@/lib/expression-formula";
 import type { PerSeedRun } from "@/lib/types";
 
 interface Props {
   runs: PerSeedRun[];
+  /** Target function name for the surface visualization. When provided
+   *  and known, the card renders a 3-up heatmap thumbnail showing the
+   *  canonical formula's surface vs the target. */
+  targetFn?: string;
   /** Click handler — opens the drilldown for the representative seed. */
   onInspect?: (run: PerSeedRun) => void;
 }
@@ -37,7 +44,7 @@ interface Props {
  * treated as the same class. This is the right semantic for "what shape
  * does this run produce".
  */
-export function CanonicalTopologyCard({ runs, onInspect }: Props) {
+export function CanonicalTopologyCard({ runs, targetFn, onInspect }: Props) {
   const fitSuccessRuns = useMemo(
     () => runs.filter((r) => r.fit_success && r.expression),
     [runs],
@@ -97,7 +104,7 @@ export function CanonicalTopologyCard({ runs, onInspect }: Props) {
           </InfoTooltip>
         </CardAction>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5">
         <ShareHeadline
           modalCount={modal.runs.length}
           total={total}
@@ -107,15 +114,57 @@ export function CanonicalTopologyCard({ runs, onInspect }: Props) {
         <div className="rounded-md border bg-card/50 p-4 font-mono text-base break-words leading-relaxed">
           <ReadOnlyFormula expr={modal.expr} />
         </div>
-        <div className="rounded-md border bg-card/50 p-3">
-          {/* Render the snapped/canonical form, not the representative's
-              residual continuous-tree state. All 122 seeds in the modal
-              class snap to the same discrete topology — the per-seed
-              softness in sigmoids/softmaxes is rendering noise here. */}
-          <SeedExpressionTree
-            expression={snapToCanonicalForm(modal.representative.expression!)}
-          />
-        </div>
+        {/* Tree + fit plot side-by-side at md+. The tree shows the
+            symbolic topology; the fit plot confirms it numerically.
+            Both wrapped in matching card chrome so they read as paired
+            views of the same expression. Falls back to full-width tree
+            when the target isn't known.
+            Render the snapped/canonical form on the tree side, not the
+            representative's residual continuous-tree state. All 122
+            seeds in the modal class snap to the same discrete
+            topology — per-seed softness is rendering noise here. */}
+        {targetFn && isKnownTarget(targetFn) ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-md border bg-card/50 p-3">
+              <SeedExpressionTree
+                expression={snapToCanonicalForm(modal.representative.expression!)}
+              />
+            </div>
+            <div className="rounded-md border bg-card/50 p-3 flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-foreground/80">
+                  Truth vs prediction
+                </span>
+                <InfoTooltip maxWidth={420}>
+                  <FitPlotHelp />
+                </InfoTooltip>
+              </div>
+              <FormulaFitPlot expr={modal.expr} targetFn={targetFn} />
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-md border bg-card/50 p-3">
+            <SeedExpressionTree
+              expression={snapToCanonicalForm(modal.representative.expression!)}
+            />
+          </div>
+        )}
+        {targetFn && isKnownTarget(targetFn) && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Mountain className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <h4 className="text-sm font-semibold">Surface vs target</h4>
+              <InfoTooltip maxWidth={460}>
+                <SurfaceVsTargetHelp />
+              </InfoTooltip>
+            </div>
+            <FormulaHeatmaps
+              expr={modal.expr}
+              targetFn={targetFn}
+              hideStaticCaption
+            />
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           <span>
             Representative: seed{" "}
@@ -223,3 +272,51 @@ function ShareHeadline({
     </p>
   );
 }
+
+function FitPlotHelp() {
+  return (
+    <div className="space-y-2 text-xs leading-relaxed">
+      <p>
+        Truth vs prediction across the 21×21 training grid, samples
+        sorted by truth ascending. The x-axis is sample index after the
+        sort — there's no spatial meaning to position. Both lines share
+        the y-axis (function output value).
+      </p>
+      <p>
+        <span className="font-semibold">Fit-success</span> seeds:
+        lines coincide (prediction sits on top of truth). Failure modes
+        read as visible deviation —{' '}
+        <span className="font-semibold">cc-to-0</span> stays flat at
+        zero,{' '}
+        <span className="font-semibold">cc-to-e</span> stays flat at
+        e ≈ 2.718,{' '}
+        <span className="font-semibold">wrong shape</span> traces a
+        visibly different curve. Cells where the prediction goes complex
+        render as gaps in the prediction line.
+      </p>
+    </div>
+  );
+}
+
+function SurfaceVsTargetHelp() {
+  return (
+    <div className="space-y-2 text-xs leading-relaxed">
+      <p>
+        Three side-by-side 2D heatmaps for the modal expression:
+        target, prediction, and pointwise residual (prediction − target).
+        Confirms the modal topology evaluates to the target function over
+        the training-grid range.
+      </p>
+      <p>
+        Lattice: 81×81 over [1, 3]² (x → right, y → up). Shared color
+        range across target / prediction so they're directly comparable;
+        residual uses a symmetric-log diverging scale with linthresh =
+        1e-6. Blank cells (transparent) indicate{' '}
+        <span className="font-mono">|imag| &gt; 1e-6</span> or
+        non-finite output — categorically complex regions, not data
+        missing.
+      </p>
+    </div>
+  );
+}
+

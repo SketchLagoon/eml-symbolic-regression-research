@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { GitCompare, Network, Sigma } from "lucide-react";
+import { GitCompare, Mountain, Network, Sigma } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -19,8 +19,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { SeedExpressionTree } from "@/components/SeedExpressionTree";
+import { FormulaHeatmaps } from "@/components/FormulaHeatmaps";
+import { FormulaFitPlot } from "@/components/FormulaFitPlot";
+import { FormulaSurface3D } from "@/components/FormulaSurface3D";
 import { annotateExpression, diffExpressions } from "@/lib/expression-tree";
 import {
   formatExpression,
@@ -28,6 +32,7 @@ import {
   treeToExpression,
   type Expr,
 } from "@/lib/expression-formula";
+import { isKnownTarget } from "@/lib/target-functions";
 import { fmtSci } from "@/lib/format";
 import type { PerSeedRun, SeedExpression } from "@/lib/types";
 
@@ -38,6 +43,12 @@ interface Props {
   allRuns: PerSeedRun[];
   /** Threshold used to label fit-success in this run. */
   fitSuccessThr: number;
+  /** Target function name from the run metadata (e.g. "eml_depth3"). Drives
+   *  the surface visualization — without it we can't compute the residual
+   *  panel or the translucent target overlay in 3D. Optional so older
+   *  callers / tests don't have to wire it through; the surface section
+   *  hides itself when the target is unknown. */
+  targetFn?: string;
   onClose: () => void;
 }
 
@@ -48,7 +59,7 @@ interface Props {
  * gates differ — useful for understanding why two seeds with the same
  * strategy reach different fit outcomes.
  */
-export function SeedDrilldown({ focused, allRuns, fitSuccessThr, onClose }: Props) {
+export function SeedDrilldown({ focused, allRuns, fitSuccessThr, targetFn, onClose }: Props) {
   const [compareSeed, setCompareSeed] = useState<string | null>(null);
 
   // When the focused seed changes, reset the compare selection.
@@ -62,6 +73,14 @@ export function SeedDrilldown({ focused, allRuns, fitSuccessThr, onClose }: Prop
         (r) => `${r.seed}-${r.strategy}` === compareSeed,
       ) ?? null
     : null;
+
+  // Memoize the AST conversion so the FitPlot's inner useMemo (which
+  // evaluates 441 grid samples) doesn't invalidate on unrelated re-renders.
+  const focusedAst = useMemo(
+    () =>
+      focused?.expression ? treeToExpression(focused.expression) : null,
+    [focused?.expression],
+  );
 
   const open = focused != null;
 
@@ -107,12 +126,48 @@ export function SeedDrilldown({ focused, allRuns, fitSuccessThr, onClose }: Prop
                         <TopologyHelp />
                       </InfoTooltip>
                     </div>
-                    <div className="rounded-md border bg-card/50 p-3">
-                      <SeedExpressionTree expression={focused.expression} />
-                    </div>
+                    {/* Tree + fit plot side-by-side at md+: symbolic
+                        shape on the left, sample-by-sample agreement on
+                        the right. Both wrapped in matching card chrome
+                        so they read as paired views. Falls back to
+                        tree-only when no target. */}
+                    {targetFn && isKnownTarget(targetFn) ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="rounded-md border bg-card/50 p-3">
+                          <SeedExpressionTree expression={focused.expression} />
+                        </div>
+                        <div className="rounded-md border bg-card/50 p-3 flex flex-col gap-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-foreground/80">
+                              Truth vs prediction
+                            </span>
+                            <InfoTooltip maxWidth={420}>
+                              <FitPlotHelp />
+                            </InfoTooltip>
+                          </div>
+                          {focusedAst && (
+                            <FormulaFitPlot
+                              expr={focusedAst}
+                              targetFn={targetFn}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded-md border bg-card/50 p-3">
+                        <SeedExpressionTree expression={focused.expression} />
+                      </div>
+                    )}
                     <Legend />
                     <UncertaintyAnalysis run={focused} />
                   </div>
+
+                  {targetFn && isKnownTarget(targetFn) && (
+                    <SurfaceSection
+                      expression={focused.expression}
+                      targetFn={targetFn}
+                    />
+                  )}
 
                   <Separator />
 
@@ -281,6 +336,103 @@ function SeedStatusIcon({ run }: { run: PerSeedRun }) {
   );
 }
 
+/**
+ * Surface visualization: 2D heatmaps (target / prediction / residual) and
+ * a 3D Plotly surface overlay. Heatmaps default — they render instantly
+ * via canvas. The 3D panel lazy-loads Plotly only when its tab is opened
+ * so the drilldown stays light when the user just wants the formula
+ * and tree.
+ */
+function SurfaceSection({
+  expression,
+  targetFn,
+}: {
+  expression: SeedExpression;
+  targetFn: string;
+}) {
+  const ast = useMemo(() => treeToExpression(expression), [expression]);
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <Mountain className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <h3 className="text-sm font-semibold">Surface vs target</h3>
+        <InfoTooltip maxWidth={420}>
+          <SurfaceHelp />
+        </InfoTooltip>
+      </div>
+      {/* The truth-vs-prediction overlay lives next to the topology
+          tree above (paired symbolic + numeric view). This section
+          handles the 2D / 3D surface views only. */}
+      <Tabs defaultValue="heatmaps">
+        <TabsList className="mb-3">
+          <TabsTrigger value="heatmaps">2D heatmaps</TabsTrigger>
+          <TabsTrigger value="surface3d">3D surface</TabsTrigger>
+        </TabsList>
+        <TabsContent value="heatmaps">
+          <FormulaHeatmaps
+            expr={ast}
+            targetFn={targetFn}
+            hideStaticCaption
+          />
+        </TabsContent>
+        <TabsContent value="surface3d">
+          <FormulaSurface3D expr={ast} targetFn={targetFn} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+function SurfaceHelp() {
+  return (
+    <div className="space-y-2 text-xs leading-relaxed">
+      <p>
+        Plots the snapped expression as a function of <code>(x, y)</code>{" "}
+        over the [1, 3]² training-grid range. Heatmaps show target,
+        prediction, and pointwise residual side-by-side; 3D surface
+        overlays the prediction (viridis) on a translucent reference of
+        the target.
+      </p>
+      <p>
+        <span className="font-semibold">Holes</span> in either view mark
+        cells where <code>|imag| &gt; 1e-6</code> (the seed produces a
+        complex value at that point). A wrong-shape failure that goes
+        complex over part of the domain reads as a literal hole pattern;
+        a constant-collapse-to-zero failure is a flat real-valued plane
+        (just wrong).
+      </p>
+      <p>
+        Heatmaps are pure SVG/canvas (instant). The 3D surface lazy-loads
+        Plotly (~3 MB) on demand.
+      </p>
+    </div>
+  );
+}
+
+function FitPlotHelp() {
+  return (
+    <div className="space-y-2 text-xs leading-relaxed">
+      <p>
+        Truth vs prediction across the 21×21 training grid, samples
+        sorted by truth ascending. The x-axis is sample index after the
+        sort — there&apos;s no spatial meaning to position. Both lines
+        share the y-axis (function output value).
+      </p>
+      <p>
+        <span className="font-semibold">Fit-success</span> seeds: lines
+        coincide (prediction sits on top of truth). Failure modes read
+        as visible deviation —{" "}
+        <span className="font-semibold">cc-to-0</span> stays flat at
+        zero, <span className="font-semibold">cc-to-e</span> stays flat
+        at e ≈ 2.718,{" "}
+        <span className="font-semibold">wrong shape</span> traces a
+        visibly different curve. Cells where the prediction goes complex
+        render as gaps in the prediction line.
+      </p>
+    </div>
+  );
+}
+
 function FormulaBlock({ expression }: { expression: SeedExpression }) {
   const ast = useMemo(() => treeToExpression(expression), [expression]);
   const stats = useMemo(() => formulaStats(ast), [ast]);
@@ -432,7 +584,7 @@ function Legend() {
         </InfoTooltip>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-muted-foreground">
-        <LegendRow icon={<NodeSwatch label="ε" />}>
+        <LegendRow icon={<NodeSwatch label="Ω" />}>
           <span className="text-foreground">EML primitive</span> — every
           internal node combines its two inputs via <code>eml_exact</code>.
         </LegendRow>
@@ -536,7 +688,9 @@ function NodeSwatch({
         textAnchor="middle"
         fontSize={9}
         fontFamily="var(--font-mono)"
-        fontStyle={label === "ε" ? "italic" : undefined}
+        // No italic special-case: lowercase Greek (ε) was traditionally
+        // italicized; uppercase Greek (Ω) renders upright in math.
+        fontStyle={undefined}
         fill="currentColor"
       >
         {label}

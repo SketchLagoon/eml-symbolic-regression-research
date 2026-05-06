@@ -18,7 +18,8 @@ interface Props {
  * Render a snapped EML tree as SVG. Encodes:
  *  - Leaves bottom-up: 1 / x / y choice for confident leaves, "?" with
  *    probabilities for uncertain ones.
- *  - Internal nodes: each labeled "ε" (the EML primitive). The node itself
+ *  - Internal nodes: each labeled "Ω" (the EML primitive — the symbol
+ *    used in Odrzywołek's paper for the eml_exact operator). The node itself
  *    just marks "EML is applied here" — the per-edge bypass state lives in
  *    the edge styling plus an explicit `1` badge on bypassed edges (because
  *    a bypassed edge means the input to the EML op becomes the constant
@@ -168,24 +169,25 @@ export function SeedExpressionTree({ expression, diff, compact = false }: Props)
                   !g.gate.confident ? "3 2" : diverged ? undefined : undefined
                 }
               />
-              {/* Every internal node is an EML primitive — label it ε,
+              {/* Every internal node is an EML primitive — label it Ω,
                   always (no `?` glyph for uncertain gates). The bypass
                   state is encoded per-edge: dashed/faded for dead, plus
                   an explicit "1" badge on bypassed edges. Continuous-tree
                   uncertainty in the gate is signaled via the dashed
-                  border on the node circle, not its label. */}
+                  border on the node circle, not its label. Uppercase
+                  Greek conventionally renders upright in math, hence no
+                  italic style. */}
               <text
                 x={cx}
                 y={cy + 5}
                 textAnchor="middle"
                 className="font-mono"
                 fontSize={compact ? 13 : 15}
-                fontStyle="italic"
                 fontWeight={500}
                 fill="currentColor"
                 fillOpacity={dead ? 0.5 : 0.9}
               >
-                ε
+                Ω
               </text>
             </g>
           );

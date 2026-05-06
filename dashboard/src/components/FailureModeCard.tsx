@@ -30,10 +30,17 @@ import type {
   FailureMode,
   TopologyClass,
 } from "@/lib/expression-formula";
+import { FormulaHeatmaps } from "@/components/FormulaHeatmaps";
+import { isKnownTarget } from "@/lib/target-functions";
 import type { PerSeedRun } from "@/lib/types";
 
 interface Props {
   runs: PerSeedRun[];
+  /** Target function name. When provided, expanded rows show a 3-up
+   *  heatmap thumbnail of the failure shape vs the target — making the
+   *  failure mode visually obvious (constant collapse → flat plane,
+   *  single-variable → ridge, etc). */
+  targetFn?: string;
   /** Click handler for inspecting a specific seed (opens drilldown). */
   onInspect?: (run: PerSeedRun) => void;
 }
@@ -52,7 +59,7 @@ const DEFAULT_VISIBLE = 10;
  * the per-seed flyout already answers "what does any individual failure
  * look like in detail".
  */
-export function FailureModeCard({ runs, onInspect }: Props) {
+export function FailureModeCard({ runs, targetFn, onInspect }: Props) {
   const noFits = useMemo(
     () => runs.filter((r) => !r.fit_success && r.expression),
     [runs],
@@ -121,6 +128,7 @@ export function FailureModeCard({ runs, onInspect }: Props) {
                   expanded={isExpanded}
                   onToggle={() => setExpanded(isExpanded ? null : c.key)}
                   onInspect={onInspect}
+                  targetFn={targetFn}
                 />
               );
             })}
@@ -154,12 +162,14 @@ function FailureRow({
   expanded,
   onToggle,
   onInspect,
+  targetFn,
 }: {
   cls: ClassifiedClass;
   share: number;
   expanded: boolean;
   onToggle: () => void;
   onInspect?: (run: PerSeedRun) => void;
+  targetFn?: string;
 }) {
   return (
     <>
@@ -183,7 +193,22 @@ function FailureRow({
       {expanded && (
         <TableRow>
           <TableCell colSpan={4} className="bg-muted/20">
-            <SeedList runs={cls.runs} onInspect={onInspect} />
+            <div className="space-y-3 py-2">
+              {targetFn && isKnownTarget(targetFn) && (
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">
+                    Target / prediction / residual on the [1, 3]² lattice.
+                    Holes mark <code className="font-mono">|imag| &gt; 1e-6</code>.
+                  </p>
+                  <FormulaHeatmaps
+                    expr={cls.expr}
+                    targetFn={targetFn}
+                    resolution={49}
+                  />
+                </div>
+              )}
+              <SeedList runs={cls.runs} onInspect={onInspect} />
+            </div>
           </TableCell>
         </TableRow>
       )}
