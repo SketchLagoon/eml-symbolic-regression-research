@@ -219,19 +219,21 @@ follow-on directions.
   highest-value next direction.
 
 - **Does the temporal-readiness front-loading (iter ~7100) generalize,
-  and along which axis?** Iter 7100 was chosen as 1100 iters into
-  the 2000-iter hardening phase that follows 6000 iters of search
-  — about 14% into the post-search regime. There are at least three
-  candidate invariants the front-loading might track: (a) absolute
-  iter (unlikely; trainers with different schedules would not align),
-  (b) fraction-of-the-way-through-hardening (so iter 7100 at d3
-  corresponds to "14% into hardening" at any depth), or (c) some
-  property of the gate-commitment trajectory that varies by depth,
-  target function, or trainer hyperparameters in ways the campaign
-  hasn't characterized.
-  Distinguishing these requires running the probe-style sweep at
-  another depth and seeing whether the distribution's peak moves
-  with absolute iter, with hardening-fraction, or with neither.
+  and along which axis?** Iter 7100 sits 1100 iters into the 2000-iter
+  hardening phase — i.e. about **55% of the way through hardening**
+  on the campaign's standard schedule (search 6000 + hardening 2000,
+  shared by all depths d2–d6). There are at least three candidate
+  invariants the front-loading might track: (a) absolute iter (iter
+  7100 maps directly), (b) hardening-fraction (~55% of hardening,
+  whatever its absolute iter), or (c) some property of the
+  gate-commitment trajectory that varies by depth, target function,
+  or trainer hyperparameters in ways the campaign hasn't characterized.
+  Because all baseline runs share the 6000+2000 schedule, (a) and (b)
+  make **identical predictions at d4-d6** with the existing apparatus
+  — distinguishing them requires running a probe at a depth with a
+  *different* schedule (e.g., re-run d4 at search 4000 + hardening 4000
+  and check whether the optimal probe iter shifts to 6200 [hardening-
+  fraction] or stays at 7100 [absolute iter]).
   The campaign has not done this experiment; it's the natural
   follow-up to cross-depth validation.
 

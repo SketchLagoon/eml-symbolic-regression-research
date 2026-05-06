@@ -38,7 +38,7 @@ The temporal-readiness distribution is **strongly front-loaded**: most seeds ent
 
 ## Practical implication
 
-A single 1-iter shock at iter 7100 produces 241/800 fit-success, vs the 1000-iter window's 261/800. **The single shock captures 97% of the 1000-iter window's improvement at essentially zero added compute.** This is a much cheaper intervention than continuous override.
+A single 1-iter shock at iter 7100 produces 241/800 fit-success, vs the 1000-iter window's 261/800. **The single shock captures 86% of the 1000-iter window's gain (119 of 139 new fits) at essentially zero added compute.** This is a much cheaper intervention than continuous override.
 
 The 20 missing seeds (caught by 1000-iter but not by any 4-point probe) become ready in iters not in our probe set OR require prolonged gradient pressure. These are a smaller follow-up question.
 
